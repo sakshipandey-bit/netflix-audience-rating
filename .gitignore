@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.tmp
+*.save
+app .py
+app .pyes
+.pytest_cache/
+.coverage

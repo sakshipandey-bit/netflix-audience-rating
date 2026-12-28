@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08090d">
+    <title>Netflix Audience Rating Classifier</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}?v=20261229">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand" aria-label="Netflix">
+        <span class="netflix-n">N</span>
+        <span class="netflix-word">NETFLIX</span>
+    </a>
+</header>
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <p class="eyebrow">INTELLIGENT CLASSIFICATION SYSTEM</p>
+
+        <h1>
+            Predict the <span>Audience Rating.</span>
+        </h1>
+
+        <p class="subtitle">
+            Explore a machine learning model that estimates Netflix audience ratings
+            using content metadata.
+        </p>
+    </section>
+
+
+    <section class="workspace">
+
+        <!-- STEP 01: TITLE SEARCH -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="step">STEP 01</p>
+                    <h2>Find a Netflix title</h2>
+                </div>
+
+                <span class="optional">OPTIONAL</span>
+            </div>
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    id="titleSearch"
+                    placeholder="Try Stranger Things, Wednesday..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+                <button type="button" id="searchButton">
+                    SEARCH
+                </button>
+
+            </div>
+
+            <div
+                id="searchResults"
+                class="search-results"
+                aria-live="polite">
+            </div>
+
+            <p class="helper">
+                Search for a title to autofill its metadata, or enter the information
+                manually. You can edit the fields after selecting a title.
+            </p>
+
+        </section>
+
+
+        <!-- STEP 02: CONTENT METADATA -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="step">STEP 02</p>
+                    <h2>Content metadata</h2>
+                </div>
+
+                <span class="required">INPUT DETAILS</span>
+            </div>
+
+
+            <form id="predictionForm">
+
+                <div class="form-grid">
+
+                    <div class="field">
+
+                        <label for="type">
+                            CONTENT TYPE *
+                        </label>
+
+                        <select id="type" required>
+
+                            <option value="" selected disabled>
+                                Select type
+                            </option>
+
+                            <option value="Movie">
+                                Movie
+                            </option>
+
+                            <option value="TV Show">
+                                TV Show
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label for="release_year">
+                            RELEASE YEAR *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="release_year"
+                            min="1900"
+                            max="2026"
+                            placeholder="e.g. 2020"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="field full">
+
+                        <label for="country">
+                            COUNTRY
+                        </label>
+
+                        <input
+                            type="text"
+                            id="country"
+                            placeholder="e.g. United States, India"
+                        >
+
+                    </div>
+
+
+                    <div class="field full">
+
+                        <label for="listed_in">
+                            GENRES
+                        </label>
+
+                        <input
+                            type="text"
+                            id="listed_in"
+                            placeholder="e.g. Horror Movies, Thrillers"
+                        >
+
+                    </div>
+
+
+                    <div class="field full">
+
+                        <label for="director">
+                            DIRECTOR
+                        </label>
+
+                        <input
+                            type="text"
+                            id="director"
+                            placeholder="Enter director name"
+                        >
+
+                    </div>
+
+
+                    <div class="field full">
+
+                        <label for="duration">
+                            DURATION
+                        </label>
+
+                        <input
+                            type="text"
+                            id="duration"
+                            placeholder="e.g. 112 min or 2 Seasons"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <p class="form-note">
+                    * Required fields. Other metadata can be left blank.
+                </p>
+
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                    id="predictButton">
+
+                    <span class="button-text">
+                        PREDICT AUDIENCE RATING
+                    </span>
+
+                    <span class="button-arrow">
+                        →
+                    </span>
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- STEP 03: PREDICTION RESULTS -->
+
+        <section
+            id="result"
+            class="result-panel hidden"
+            aria-live="polite">
+
+
+            <div class="result-top">
+
+                <p class="step">
+                    STEP 03 · MODEL PREDICTION
+                </p>
+
+                <p class="result-label">
+                    Estimated audience rating
+                </p>
+
+                <div id="prediction" class="prediction">
+                    --
+                </div>
+
+                <p id="modelInfo" class="model-info"></p>
+
+            </div>
+
+
+            <hr class="result-divider">
+
+
+            <!-- INPUT SUMMARY -->
+
+            <div class="input-summary">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="step">
+                            WHAT THE MODEL RECEIVED
+                        </p>
+
+                        <h3>
+                            Input Data Summary
+                        </h3>
+                    </div>
+
+                    <span class="summary-tag">
+                        6 FEATURES
+                    </span>
+
+                </div>
+
+
+                <p class="helper">
+                    These are the exact values processed by the model.
+                </p>
+
+
+                <div
+                    id="inputSummary"
+                    class="summary-grid">
+                </div>
+
+            </div>
+
+
+            <!-- PROBABILITY SCORES -->
+
+            <div
+                id="probabilitySection"
+                class="probabilities hidden">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="step">
+                            MODEL OUTPUT
+                        </p>
+
+                        <h3>
+                            Rating probability scores
+                        </h3>
+                    </div>
+
+                </div>
+
+
+                <div id="probabilityList"></div>
+
+
+                <p class="probability-note">
+                    These are model-estimated class probabilities, not guaranteed
+                    accuracy or calibrated confidence.
+                </p>
+
+            </div>
+
+
+            <!-- CONFIDENCE WARNING -->
+
+            <div
+                id="confidenceWarning"
+                class="confidence-warning hidden">
+
+                <strong>
+                    Prediction note
+                </strong>
+
+                <p>
+                    The highest probability score is relatively low. Treat this
+                    prediction as an estimate rather than a certainty.
+                </p>
+
+            </div>
+
+
+            <p class="disclaimer">
+                This is an experimental metadata-based prediction. It is not an
+                official Netflix rating or content suitability assessment.
+            </p>
+
+
+            <!-- RESULT ACTIONS -->
+
+            <div class="result-actions">
+
+                <button
+                    type="button"
+                    id="copyResultButton"
+                    class="secondary-btn">
+
+                    COPY RESULTS
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="tryAgainButton"
+                    class="secondary-btn">
+
+                    NEW PREDICTION
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <strong>
+        NETFLIX AUDIENCE RATING CLASSIFICATION
+    </strong>
+
+    MACHINE LEARNING PROJECT · TASK 03
+
+</footer>
+
+
+<script>
+
+// =====================================
+// ELEMENT REFERENCES
+// =====================================
+
+const titleSearch =
+    document.getElementById("titleSearch");
+
+const searchResults =
+    document.getElementById("searchResults");
+
+const searchButton =
+    document.getElementById("searchButton");
+
+const predictionForm =
+    document.getElementById("predictionForm");
+
+const predictButton =
+    document.getElementById("predictButton");
+
+const resultBox =
+    document.getElementById("result");
+
+let latestResultText = "";
+
+
+// =====================================
+// TEXT NORMALISATION
+// =====================================
+
+function normaliseText(value) {
+
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+}
+
+
+// =====================================
+// EDIT DISTANCE
+// =====================================
+
+function editDistance(a, b) {
+
+    const previous = Array.from(
+        { length: b.length + 1 },
+        (_, i) => i
+    );
+
+    for (let i = 1; i <= a.length; i++) {
+
+        let diagonal = previous[0];
+
+        previous[0] = i;
+
+        for (let j = 1; j <= b.length; j++) {
+
+            const old = previous[j];
+
+            const cost =
+                a[i - 1] === b[j - 1] ? 0 : 1;
+
+            previous[j] = Math.min(
+
+                previous[j] + 1,
+
+                previous[j - 1] + 1,
+
+                diagonal + cost
+
+            );
+
+            diagonal = old;
+
+        }
+
+    }
+
+    return previous[b.length];
+
+}
+
+
+// =====================================
+// SIMILARITY SCORE
+// =====================================
+
+function similarityScore(input, candidate) {
+
+    const a = normaliseText(input);
+
+    const b = normaliseText(candidate);
+
+    if (!a || !b) return 0;
+
+    if (a === b) return 1;
+
+    const distance = editDistance(a, b);
+
+    return 1 - distance / Math.max(a.length, b.length);
+
+}
+
+
+// =====================================
+// FETCH TITLES FROM FLASK
+// =====================================
+
+async function fetchTitles(query) {
+
+    const response = await fetch(
+        `/search?q=${encodeURIComponent(query)}`
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            "Title search is currently unavailable."
+        );
+
+    }
+
+    const data = await response.json();
+
+    return Array.isArray(data) ? data : [];
+
+}
+
+
+// =====================================
+// FIND TYPO SUGGESTIONS
+// =====================================
+
+async function findTypoSuggestions(query) {
+
+    const words = normaliseText(query)
+        .split(" ")
+        .filter(Boolean);
+
+    const probes = new Set();
+
+
+    for (const word of words) {
+
+        if (word.length >= 3) {
+
+            probes.add(
+                word.slice(0, Math.max(2, word.length - 1))
+            );
+
+            probes.add(
+                word.slice(0, 3)
+            );
+
+        }
+
+    }
+
+
+    const firstWord = words[0] || "";
+
+    if (firstWord.length >= 2) {
+
+        probes.add(
+            firstWord.slice(0, 2)
+        );
+
+    }
+
+
+    const found = new Map();
+
+
+    for (const probe of probes) {
+
+        try {
+
+            const matches = await fetchTitles(probe);
+
+            matches.forEach(title => {
+
+                if (title && title.title) {
+
+                    found.set(title.title, title);
+
+                }
+
+            });
+
+        } catch (_) {
+
+            // Continue checking other possible matches.
+
+        }
+
+    }
+
+
+    return [...found.values()]
+
+        .map(title => ({
+
+            title,
+
+            score: similarityScore(
+                query,
+                title.title
+            )
+
+        }))
+
+        .filter(item => item.score >= 0.48)
+
+        .sort((a, b) => b.score - a.score)
+
+        .slice(0, 3)
+
+        .map(item => item.title);
+
+}
+
+
+// =====================================
+// SEARCH TITLES
+// =====================================
+
+async function searchTitles() {
+
+    const query = titleSearch.value.trim();
+
+    searchResults.innerHTML = "";
+
+
+    if (!query) {
+
+        showSearchMessage(
+            "Enter a title to search."
+        );
+
+        return;
+
+    }
+
+
+    searchButton.disabled = true;
+
+    searchButton.textContent = "SEARCHING...";
+
+
+    try {
+
+        const titles = await fetchTitles(query);
+
+
+        if (titles.length) {
+
+            renderTitleResults(titles);
+
+        } else {
+
+            showSearchMessage(
+                "No exact match found. Checking similar titles..."
+            );
+
+
+            const suggestions =
+                await findTypoSuggestions(query);
+
+            searchResults.innerHTML = "";
+
+
+            if (suggestions.length) {
+
+                const best = suggestions[0];
+
+                const suggestionBox =
+                    document.createElement("div");
+
+                suggestionBox.className = "did-you-mean";
+
+
+                const label =
+                    document.createElement("span");
+
+                label.textContent = "Did you mean ";
+
+
+                const choice =
+                    document.createElement("button");
+
+                choice.type = "button";
+
+                choice.textContent = best.title;
+
+                choice.addEventListener("click", () => {
+
+                    selectTitle(best);
+
+                });
+
+
+                const question =
+                    document.createElement("span");
+
+                question.textContent = "?";
+
+
+                suggestionBox.append(
+                    label,
+                    choice,
+                    question
+                );
+
+                searchResults.appendChild(
+                    suggestionBox
+                );
+
+
+                if (suggestions.length > 1) {
+
+                    const more =
+                        document.createElement("p");
+
+                    more.className = "search-message";
+
+                    more.textContent =
+                        "Other possible matches:";
+
+                    searchResults.appendChild(more);
+
+
+                    renderTitleResults(
+                        suggestions.slice(1),
+                        true
+                    );
+
+                }
+
+            } else {
+
+                showSearchMessage(
+                    "No close title match found. Check the spelling or enter metadata manually."
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        showSearchMessage(error.message);
+
+    } finally {
+
+        searchButton.disabled = false;
+
+        searchButton.textContent = "SEARCH";
+
+    }
+
+}
+
+
+// =====================================
+// SEARCH MESSAGE
+// =====================================
+
+function showSearchMessage(message) {
+
+    const element =
+        document.createElement("p");
+
+    element.className = "search-message";
+
+    element.textContent = message;
+
+    searchResults.appendChild(element);
+
+}
+
+
+// =====================================
+// DISPLAY SEARCH RESULTS
+// =====================================
+
+function renderTitleResults(titles, append = false) {
+
+    if (!append) {
+
+        searchResults.innerHTML = "";
+
+    }
+
+
+    titles.forEach(title => {
+
+        const item =
+            document.createElement("button");
+
+        item.type = "button";
+
+        item.className = "search-item";
+
+
+        const name =
+            document.createElement("span");
+
+        name.textContent = title.title;
+
+
+        const details =
+            document.createElement("small");
+
+        details.textContent =
+            `${title.release_year || "Year unknown"} · ${title.type || "Title"}`;
+
+
+        item.append(name, details);
+
+
+        item.addEventListener("click", () => {
+
+            selectTitle(title);
+
+        });
+
+
+        searchResults.appendChild(item);
+
+    });
+
+}
+
+
+// SEARCH BUTTON
+
+searchButton.addEventListener(
+    "click",
+    searchTitles
+);
+
+
+// ENTER KEY
+
+titleSearch.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        searchTitles();
+
+    }
+
+});
+
+
+// =====================================
+// SELECT TITLE AND AUTOFILL
+// =====================================
+
+function selectTitle(title) {
+
+    document.getElementById("type").value =
+        title.type || "";
+
+    document.getElementById("release_year").value =
+        title.release_year || "";
+
+    document.getElementById("country").value =
+        title.country || "";
+
+    document.getElementById("listed_in").value =
+        title.listed_in || "";
+
+    document.getElementById("director").value =
+        title.director || "";
+
+    document.getElementById("duration").value =
+        title.duration || "";
+
+
+    titleSearch.value =
+        title.title || "";
+
+
+    searchResults.innerHTML = "";
+
+
+    const selected =
+        document.createElement("p");
+
+    selected.className = "selected";
+
+    selected.textContent =
+        `✓ Selected: ${title.title}. You can edit the fields below.`;
+
+
+    searchResults.appendChild(selected);
+
+    resultBox.classList.add("hidden");
+
+}
+
+
+// =====================================
+// DISPLAY INPUT SUMMARY
+// =====================================
+
+function displayInputSummary(data) {
+
+    const container =
+        document.getElementById("inputSummary");
+
+
+    const fields = [
+
+        ["Content Type", data.type],
+
+        ["Release Year", data.release_year],
+
+        ["Country", data.country],
+
+        ["Genres", data.listed_in],
+
+        ["Director", data.director],
+
+        ["Duration", data.duration]
+
+    ];
+
+
+    container.innerHTML = "";
+
+
+    fields.forEach(([label, value]) => {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "summary-item";
+
+
+        const heading =
+            document.createElement("span");
+
+        heading.className = "summary-label";
+
+        heading.textContent = label;
+
+
+        const content =
+            document.createElement("span");
+
+        content.className = "summary-value";
+
+
+        content.textContent =
+
+            value === null ||
+            value === undefined ||
+            value === ""
+
+                ? "Unknown"
+
+                : value;
+
+
+        card.append(heading, content);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// =====================================
+// DISPLAY PROBABILITY SCORES
+// =====================================
+
+function displayProbabilities(probabilities) {
+
+    const section = document.getElementById("probabilitySection");
+    const container = document.getElementById("probabilityList");
+
+    container.innerHTML = "";
+
+    const scores = Object.entries(probabilities || {})
+        .map(([rating, score]) => [rating, Number(score)])
+        .filter(([, score]) => Number.isFinite(score) && score >= 0)
+        .sort((a, b) => b[1] - a[1]);
+
+    if (!scores.length) {
+        section.classList.add("hidden");
+        return;
+    }
+
+    // Section introduction
+    const intro = document.createElement("p");
+    intro.className = "probability-intro";
+    intro.textContent =
+        "See how the model distributes its prediction across the audience-rating categories.";
+
+    container.appendChild(intro);
+
+    // Display only the top five initially
+    const topFive = scores.slice(0, 5);
+    const remaining = scores.slice(5);
+
+    function createProbabilityRow(rating, score, index) {
+
+        const row = document.createElement("div");
+        row.className = "probability-card";
+
+        if (index === 0) {
+            row.classList.add("top-prediction");
+        }
+
+        const header = document.createElement("div");
+        header.className = "probability-card-header";
+
+        const left = document.createElement("div");
+        left.className = "probability-card-label";
+
+        const rank = document.createElement("span");
+        rank.className = "probability-rank";
+        rank.textContent = `0${index + 1}`;
+
+        const name = document.createElement("span");
+        name.className = "probability-name";
+        name.textContent = rating;
+
+        left.append(rank, name);
+
+        const percentage = document.createElement("span");
+        percentage.className = "probability-value";
+        percentage.textContent = `${score.toFixed(2)}%`;
+
+        header.append(left, percentage);
+
+        const track = document.createElement("div");
+        track.className = "probability-track";
+
+        const fill = document.createElement("div");
+        fill.className = "probability-fill";
+        fill.style.width = `${Math.min(100, Math.max(0, score))}%`;
+
+        track.appendChild(fill);
+        row.append(header, track);
+
+        return row;
+    }
+
+    topFive.forEach(([rating, score], index) => {
+        container.appendChild(
+            createProbabilityRow(rating, score, index)
+        );
+    });
+
+    // Expandable remaining categories
+    if (remaining.length) {
+
+        const details = document.createElement("details");
+        details.className = "all-probabilities";
+
+        const summary = document.createElement("summary");
+        summary.textContent =
+            `View all ${scores.length} categories`;
+
+        const remainingContainer =
+            document.createElement("div");
+
+        remainingContainer.className = "remaining-probabilities";
+
+        remaining.forEach(([rating, score], index) => {
+            remainingContainer.appendChild(
+                createProbabilityRow(
+                    rating,
+                    score,
+                    index + 5
+                )
+            );
+        });
+
+        details.append(summary, remainingContainer);
+        container.appendChild(details);
+    }
+
+    section.classList.remove("hidden");
+}
+
+// =====================================
+// MAKE PREDICTION
+// =====================================
+
+predictionForm.addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+
+        const year = Number(
+            document.getElementById("release_year").value
+        );
+
+
+        if (
+            !Number.isInteger(year) ||
+            year < 1900 ||
+            year > 2026
+        ) {
+
+            alert(
+                "Please enter a valid release year."
+            );
+
+            return;
+
+        }
+
+
+        const payload = {
+
+            type:
+                document.getElementById("type").value,
+
+            release_year:
+                year,
+
+            country:
+                document.getElementById("country").value.trim(),
+
+            listed_in:
+                document.getElementById("listed_in").value.trim(),
+
+            director:
+                document.getElementById("director").value.trim(),
+
+            duration:
+                document.getElementById("duration").value.trim()
+
+        };
+
+
+        resultBox.classList.remove("hidden");
+
+
+        document.getElementById("prediction").textContent =
+            "...";
+
+        document.getElementById("modelInfo").textContent =
+            "Processing your input...";
+
+        document.getElementById("inputSummary").innerHTML =
+            "";
+
+        document.getElementById("probabilityList").innerHTML =
+            "";
+
+        document.getElementById("probabilitySection")
+            .classList.add("hidden");
+
+        document.getElementById("confidenceWarning")
+            .classList.add("hidden");
+
+
+        predictButton.disabled = true;
+
+        predictButton.querySelector(".button-text").textContent =
+            "PROCESSING...";
+
+
+        resultBox.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+        });
+
+
+        try {
+
+            const response = await fetch(
+                "/predict",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    body: JSON.stringify(payload)
+
+                }
+            );
+
+
+            const data = await response.json();
+
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.error || "Prediction failed."
+                );
+
+            }
+
+
+            document.getElementById("prediction").textContent =
+                data.predicted_rating;
+
+
+            document.getElementById("modelInfo").textContent =
+                `Powered by ${data.model_name}`;
+
+
+            displayInputSummary(
+                data.input_data || payload
+            );
+
+
+            displayProbabilities(
+                data.probabilities || {}
+            );
+
+
+            const scores = Object.values(
+                data.probabilities || {}
+            )
+
+                .map(Number)
+
+                .filter(Number.isFinite);
+
+
+            const highestScore = scores.length
+                ? Math.max(...scores)
+                : null;
+
+
+            if (
+                highestScore !== null &&
+                highestScore < 40
+            ) {
+
+                document.getElementById("confidenceWarning")
+                    .classList.remove("hidden");
+
+            }
+
+
+            const summaryLines = [
+
+                "NETFLIX AUDIENCE RATING PREDICTION",
+
+                `Predicted rating: ${data.predicted_rating}`,
+
+                `Model: ${data.model_name}`,
+
+                "",
+
+                "INPUT DETAILS:",
+
+                ...Object.entries(
+                    data.input_data || payload
+                ).map(([key, value]) =>
+                    `${key}: ${value || "Unknown"}`
+                ),
+
+                "",
+
+                "PROBABILITY SCORES:",
+
+                ...Object.entries(
+                    data.probabilities || {}
+                ).map(([key, value]) =>
+                    `${key}: ${Number(value).toFixed(2)}%`
+                )
+
+            ];
+
+
+            latestResultText =
+                summaryLines.join("\n");
+
+
+        } catch (error) {
+
+            document.getElementById("prediction").textContent =
+                "Error";
+
+            document.getElementById("modelInfo").textContent =
+                error.message;
+
+            latestResultText = "";
+
+
+        } finally {
+
+            predictButton.disabled = false;
+
+            predictButton.querySelector(".button-text").textContent =
+                "PREDICT AUDIENCE RATING";
+
+        }
+
+    }
+);
+
+
+// =====================================
+// COPY PREDICTION RESULTS
+// =====================================
+
+document.getElementById("copyResultButton")
+    .addEventListener("click", async () => {
+
+        if (!latestResultText) {
+
+            alert("Make a prediction first.");
+
+            return;
+
+        }
+
+
+        const button =
+            document.getElementById("copyResultButton");
+
+
+        try {
+
+            await navigator.clipboard.writeText(
+                latestResultText
+            );
+
+
+            button.textContent = "COPIED ✓";
+
+
+            setTimeout(() => {
+
+                button.textContent = "COPY RESULTS";
+
+            }, 1600);
+
+
+        } catch (error) {
+
+            alert(
+                "Copy is unavailable in this browser. You can select and copy the result manually."
+            );
+
+        }
+
+    });
+
+
+// =====================================
+// NEW PREDICTION
+// =====================================
+
+document.getElementById("tryAgainButton")
+    .addEventListener("click", () => {
+
+        resultBox.classList.add("hidden");
+
+        latestResultText = "";
+
+
+        predictionForm.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "center"
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>
