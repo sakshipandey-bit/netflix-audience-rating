@@ -15,7 +15,7 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 MODEL_PATH = os.path.join(
-    BASE_DIR, "models", "best_model.pkl"
+    BASE_DIR, "models", "deployment_rf_25.pkl"
 )
 
 DATA_PATH = os.path.join(
