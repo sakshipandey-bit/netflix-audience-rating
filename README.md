@@ -2,6 +2,8 @@
 
 A machine learning project that predicts the audience content rating of Netflix titles using metadata and supervised learning algorithms.
 
+live url: https://netflix-audience-rating.onrender.com 
+
 ## Project Overview
 
 This project explores the classification of Netflix content into audience rating categories using metadata such as content type, release year, country, genre, director, and duration.
